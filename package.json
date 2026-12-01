@@ -87,7 +87,7 @@
 		"@projectwallace/preset-oxlint": "^0.0.13",
 		"@vitest/coverage-v8": "^5.1.0",
 		"knip": "^6.45.1",
-		"oxfmt": "^0.79.0",
+		"oxfmt": "^0.80.0",
 		"oxlint": "^1.94.0",
 		"publint": "^0.3.25",
 		"tsdown": "^0.23.7",
