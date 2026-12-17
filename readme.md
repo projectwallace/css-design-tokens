@@ -16,6 +16,7 @@ Create Design Tokens by going through CSS to find colors, font-sizes, gradients 
   - [Radius](#radius)
   - [Duration](#duration)
   - [Easing](#easing)
+- [Parsing and normalizing](#parsing-and-normalizing)
 - [Extensions](#extensions)
 - [Acknowledgements](#acknowledgements)
 
@@ -442,6 +443,32 @@ let easing = {
 	},
 }
 ```
+
+## Parsing and normalizing
+
+Parsing (turn an authored CSS value into a token `$value`) and normalizing (make equivalent values equal) are separate steps. `css_to_tokens` does both so equivalent values end up as a single token, but you can use the building blocks yourself, e.g. to keep the authored value:
+
+```js
+import { parse_duration, normalize_duration } from '@projectwallace/css-design-tokens/duration'
+
+parse_duration('0.2s') // { value: 0.2, unit: 's' }
+parse_duration('200ms') // { value: 200, unit: 'ms' }
+normalize_duration(parse_duration('0.2s')) // { value: 200, unit: 'ms' }
+```
+
+All functions are exported from the package root and from their own entry point. `parse_*` returns `null` (`undefined` for font-family) when a value can't be mapped to a token.
+
+| Type        | Entry point    | `parse_*`           | `normalize_*`           |
+| ----------- | -------------- | ------------------- | ----------------------- |
+| Color       | `/color`       | `parse_color`       |                         |
+| Font-size   | `/length`      | `parse_length`      | `normalize_length`      |
+| Font-family | `/font-family` | `parse_font_family` |                         |
+| Line-height | `/line-height` | `parse_line_height` | `normalize_line_height` |
+| Box-shadow  | `/box-shadow`  | `parse_box_shadow`  |                         |
+| Duration    | `/duration`    | `parse_duration`    | `normalize_duration`    |
+| Easing      | `/easing`      | `parse_easing`      |                         |
+
+Normalizing only applies where authored values can be equivalent: `0px`/`0rem` lengths, `0px`/`0rem` line-heights and `s`/`ms` durations.
 
 ## Extensions
 

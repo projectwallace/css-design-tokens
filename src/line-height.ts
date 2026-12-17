@@ -1,17 +1,18 @@
 import { DIMENSION, IDENTIFIER, NUMBER } from '@projectwallace/css-parser/nodes'
 import { parse_value } from '@projectwallace/css-parser/parse-value'
 import { str_equals } from '@projectwallace/css-parser/string-utils'
-import type { DimensionValue, Length } from './types.ts'
+import type { DimensionValue } from './types.ts'
 
 /**
- * @description Destructure a line-height from a string
+ * @description Parse a line-height from a string
  * The line-height property is specified as any one of the following:
- *  - a `<number>`
- *  - a `<length>`
- * - a `<percentage>`
- * - the keyword `normal`.
+ * - a `<number>`
+ * - a `<length>` in `px` or `rem`, kept as authored
+ * - a `<percentage>`, converted to a number (`120%` -> `1.2`)
+ * - the keyword `normal`, converted to `1.2`
+ * Use `normalize_line_height` to make equivalent zeros equal.
  */
-export function destructure_line_height(value: string): Length | DimensionValue | number | null {
+export function parse_line_height(value: string): DimensionValue | number | null {
 	const ast = parse_value(value)
 	if (!ast.has_children || ast.child_count !== 1) {
 		return null
@@ -21,10 +22,6 @@ export function destructure_line_height(value: string): Length | DimensionValue 
 	switch (maybe_dimension.type) {
 		case DIMENSION: {
 			const { value, unit } = maybe_dimension
-
-			if (value === 0) {
-				return 0
-			}
 
 			if (unit === '%') {
 				return Number(value) / 100
@@ -52,4 +49,14 @@ export function destructure_line_height(value: string): Length | DimensionValue 
 	}
 
 	return null
+}
+
+/** @description Normalize equivalent line-heights: a zero length (`0px`, `0rem`) becomes the number `0`. */
+export function normalize_line_height(
+	line_height: DimensionValue | number,
+): DimensionValue | number {
+	if (typeof line_height === 'object' && line_height.value === 0) {
+		return 0
+	}
+	return line_height
 }

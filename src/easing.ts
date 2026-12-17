@@ -18,7 +18,7 @@ const EASING_KEYWORDS = new Map<string, Easing>([
 	['ease-in-out', [0.42, 0, 0.58, 1]],
 ])
 
-export function destructure_easing(easing: string): Easing | null {
+export function parse_easing(easing: string): Easing | null {
 	const ast = parse_value(easing)
 	if (ast.child_count !== 1) {
 		return null

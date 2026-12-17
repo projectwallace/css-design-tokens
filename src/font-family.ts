@@ -35,7 +35,7 @@ function family_name(nodes: CSSNode[]): string | undefined {
 	return nodes.map((node) => unescape_css(node.text)).join(' ')
 }
 
-export function destructure_font_family(value: string): FontFamilyValue | undefined {
+export function parse_font_family(value: string): FontFamilyValue | undefined {
 	const ast = parse_value(value)
 
 	const families: string[] = []

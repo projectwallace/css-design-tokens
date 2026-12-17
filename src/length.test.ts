@@ -1,5 +1,5 @@
-import { test, expect } from 'vitest'
-import { parse_length } from './length.ts'
+import { test, expect, describe } from 'vitest'
+import { parse_length, normalize_length } from './length.ts'
 
 test('px values', () => {
 	expect.soft(parse_length('1px')).toEqual({ value: 1, unit: 'px' })
@@ -49,4 +49,21 @@ test('unsupported keywords', () => {
 	expect.soft(parse_length('smaller')).toBeNull()
 	expect.soft(parse_length('inherit')).toBeNull()
 	expect.soft(parse_length('larger')).toBeNull()
+})
+
+test('zero lengths are parsed as authored', () => {
+	expect.soft(parse_length('0px')).toEqual({ value: 0, unit: 'px' })
+	expect.soft(parse_length('0rem')).toEqual({ value: 0, unit: 'rem' })
+})
+
+describe('normalize_length', () => {
+	test('zero in any unit becomes 0px', () => {
+		expect.soft(normalize_length({ value: 0, unit: 'px' })).toEqual({ value: 0, unit: 'px' })
+		expect.soft(normalize_length({ value: 0, unit: 'rem' })).toEqual({ value: 0, unit: 'px' })
+	})
+
+	test('leaves non-zero lengths untouched', () => {
+		expect.soft(normalize_length({ value: 1.5, unit: 'rem' })).toEqual({ value: 1.5, unit: 'rem' })
+		expect.soft(normalize_length({ value: 16, unit: 'px' })).toEqual({ value: 16, unit: 'px' })
+	})
 })
