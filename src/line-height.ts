@@ -51,7 +51,7 @@ export function parse_line_height(value: string): DimensionValue | number | null
 	return null
 }
 
-/** @description Normalize equivalent line-heights: a zero length (`0px`, `0rem`) becomes the number `0`. */
+/** @description Normalize equivalent line-heights: a zero dimension (`0px`, `0rem`) becomes the number `0`. */
 export function normalize_line_height(
 	line_height: DimensionValue | number,
 ): DimensionValue | number {

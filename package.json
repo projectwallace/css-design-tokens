@@ -56,9 +56,9 @@
 			"types": "./dist/hash.d.ts",
 			"default": "./dist/hash.js"
 		},
-		"./length": {
-			"types": "./dist/length.d.ts",
-			"default": "./dist/length.js"
+		"./dimension": {
+			"types": "./dist/dimension.d.ts",
+			"default": "./dist/dimension.js"
 		},
 		"./line-height": {
 			"types": "./dist/line-height.d.ts",

@@ -2,7 +2,7 @@ import { test, expect, describe } from 'vitest'
 import { parse_box_shadow } from './box-shadow.ts'
 import { parse_color, type ColorValue } from './color.ts'
 
-function create_px_length(value: number): { value: number; unit: string } {
+function create_px_dimension(value: number): { value: number; unit: string } {
 	return {
 		value,
 		unit: 'px',
@@ -50,10 +50,10 @@ test('0px 0px 0px 0px #000', () => {
 	expect(parse_box_shadow('0px 0px 0px 0px #000')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(0),
-			offsetY: create_px_length(0),
-			blur: create_px_length(0),
-			spread: create_px_length(0),
+			offsetX: create_px_dimension(0),
+			offsetY: create_px_dimension(0),
+			blur: create_px_dimension(0),
+			spread: create_px_dimension(0),
 			inset: false,
 		},
 	])
@@ -63,10 +63,10 @@ test('adds units when omitted: 0 0 0 0 #000', () => {
 	expect(parse_box_shadow('0 0 0 0 #000')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(0),
-			offsetY: create_px_length(0),
-			blur: create_px_length(0),
-			spread: create_px_length(0),
+			offsetX: create_px_dimension(0),
+			offsetY: create_px_dimension(0),
+			blur: create_px_dimension(0),
+			spread: create_px_dimension(0),
 			inset: false,
 		},
 	])
@@ -76,10 +76,10 @@ test('offsetX and offsetY: 2px 4px #000', () => {
 	expect(parse_box_shadow('2px 4px #000')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
-			blur: create_px_length(0),
-			spread: create_px_length(0),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
+			blur: create_px_dimension(0),
+			spread: create_px_dimension(0),
 			inset: false,
 		},
 	])
@@ -89,10 +89,10 @@ test('offsetX, offsetY and blur: 2px 4px 6px #000', () => {
 	expect(parse_box_shadow('2px 4px 6px #000')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
-			blur: create_px_length(6),
-			spread: create_px_length(0),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
+			blur: create_px_dimension(6),
+			spread: create_px_dimension(0),
 			inset: false,
 		},
 	])
@@ -102,10 +102,10 @@ test('offsetX, offsetY, blur and spread: 2px 4px 6px 8px #000', () => {
 	expect(parse_box_shadow('2px 4px 6px 8px #000')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
-			blur: create_px_length(6),
-			spread: create_px_length(8),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
+			blur: create_px_dimension(6),
+			spread: create_px_dimension(8),
 			inset: false,
 		},
 	])
@@ -115,10 +115,10 @@ test('inset: 2px 4px 6px 8px #000 inset', () => {
 	expect(parse_box_shadow('2px 4px 6px 8px #000 inset')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
-			blur: create_px_length(6),
-			spread: create_px_length(8),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
+			blur: create_px_dimension(6),
+			spread: create_px_dimension(8),
 			inset: true,
 		},
 	])
@@ -128,10 +128,10 @@ test('INSET: 2px 4px 6px 8px #000 inset', () => {
 	expect(parse_box_shadow('2px 4px 6px 8px #000 INSET')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
-			blur: create_px_length(6),
-			spread: create_px_length(8),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
+			blur: create_px_dimension(6),
+			spread: create_px_dimension(8),
 			inset: true,
 		},
 	])
@@ -141,10 +141,10 @@ test('2PX 4PX 0.5REM 8PX #000', () => {
 	expect(parse_box_shadow('2PX 4PX 0.5REM 8PX #000')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
 			blur: { value: 0.5, unit: 'rem' },
-			spread: create_px_length(8),
+			spread: create_px_dimension(8),
 			inset: false,
 		},
 	])
@@ -158,10 +158,10 @@ test('color in a different order: #000 2px 4px 6px 8px', () => {
 	expect(parse_box_shadow('#000 2px 4px 6px 8px')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
-			blur: create_px_length(6),
-			spread: create_px_length(8),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
+			blur: create_px_dimension(6),
+			spread: create_px_dimension(8),
 			inset: false,
 		},
 	])
@@ -171,18 +171,18 @@ test('multiple shadows', () => {
 	expect(parse_box_shadow('2px 4px 6px 8px #000, 0 0 0 0 #fff inset')).toEqual([
 		{
 			color: create_color_value(),
-			offsetX: create_px_length(2),
-			offsetY: create_px_length(4),
-			blur: create_px_length(6),
-			spread: create_px_length(8),
+			offsetX: create_px_dimension(2),
+			offsetY: create_px_dimension(4),
+			blur: create_px_dimension(6),
+			spread: create_px_dimension(8),
 			inset: false,
 		},
 		{
 			color: parse_color('#fff'),
-			offsetX: create_px_length(0),
-			offsetY: create_px_length(0),
-			blur: create_px_length(0),
-			spread: create_px_length(0),
+			offsetX: create_px_dimension(0),
+			offsetY: create_px_dimension(0),
+			blur: create_px_dimension(0),
+			spread: create_px_dimension(0),
 			inset: true,
 		},
 	])
@@ -202,10 +202,10 @@ describe('color formats', () => {
 			expect(parse_box_shadow(`1px ${color}`)).toEqual([
 				{
 					color: parse_color(color),
-					offsetX: create_px_length(1),
-					offsetY: create_px_length(0),
-					blur: create_px_length(0),
-					spread: create_px_length(0),
+					offsetX: create_px_dimension(1),
+					offsetY: create_px_dimension(0),
+					blur: create_px_dimension(0),
+					spread: create_px_dimension(0),
 					inset: false,
 				},
 			])
@@ -213,7 +213,7 @@ describe('color formats', () => {
 	}
 })
 
-test('defaulted lengths are not shared between shadows', () => {
+test('defaulted dimensions are not shared between shadows', () => {
 	const [a, b] = parse_box_shadow('1px 1px #000, 2px 2px #000')!
 	expect(a!.blur).not.toBe(b!.blur)
 	expect(a!.blur).not.toBe(a!.spread)
