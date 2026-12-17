@@ -117,7 +117,7 @@ export type ColorToken = BaseToken & {
 	}
 }
 
-export function color_to_token(color: string): ColorValue | null {
+export function parse_color(color: string): ColorValue | null {
 	if (
 		str_equals('currentcolor', color) ||
 		str_index_of('var(', color) !== -1 ||
@@ -144,4 +144,9 @@ export function color_to_token(color: string): ColorValue | null {
 
 	const colorSpace = (FORMAT_TO_SPACE[format] ?? format) as ColorSpace
 	return { colorSpace, ...converter_fn(parsed) }
+}
+
+/** @deprecated Use `parse_color` instead */
+export function color_to_token(color: string): ColorValue | null {
+	return parse_color(color)
 }

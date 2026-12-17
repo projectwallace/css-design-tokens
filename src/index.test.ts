@@ -6,6 +6,16 @@ import {
 	EXTENSION_AUTHORED_AS,
 	EXTENSION_CSS_PROPERTIES,
 	EXTENSION_USAGE_COUNT,
+	parse_color,
+	parse_length,
+	parse_font_family,
+	parse_line_height,
+	parse_box_shadow,
+	parse_duration,
+	parse_easing,
+	normalize_length,
+	normalize_line_height,
+	normalize_duration,
 } from './index.ts'
 import { analyze } from '@projectwallace/css-analyzer'
 
@@ -910,5 +920,23 @@ describe('css_to_tokens', () => {
 				},
 			})
 		})
+	})
+})
+
+describe('public parse and normalize API', () => {
+	test('exports a parse_* function for every token type', () => {
+		expect(parse_color('red')).toMatchObject({ colorSpace: 'srgb' })
+		expect(parse_length('1rem')).toEqual({ value: 1, unit: 'rem' })
+		expect(parse_font_family('Arial, serif')).toEqual(['Arial', 'serif'])
+		expect(parse_line_height('1.5')).toBe(1.5)
+		expect(parse_box_shadow('0 0 1px red')).toHaveLength(1)
+		expect(parse_duration('0.2s')).toEqual({ value: 0.2, unit: 's' })
+		expect(parse_easing('ease')).toEqual([0.25, 0.1, 0.25, 1])
+	})
+
+	test('exports a normalize_* function for every type that has equivalent notations', () => {
+		expect(normalize_length({ value: 0, unit: 'rem' })).toEqual({ value: 0, unit: 'px' })
+		expect(normalize_line_height({ value: 0, unit: 'px' })).toBe(0)
+		expect(normalize_duration({ value: 0.2, unit: 's' })).toEqual({ value: 200, unit: 'ms' })
 	})
 })

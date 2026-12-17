@@ -21,9 +21,6 @@ export type DimensionValue = {
 	unit: Unit
 }
 
-/** @deprecated use type DimensionValue instead */
-export type Length = DimensionValue
-
 export type DimensionToken = BaseToken & {
 	$type: 'dimension'
 	$value: DimensionValue

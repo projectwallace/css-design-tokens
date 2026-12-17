@@ -12,13 +12,13 @@ import {
 	type CountOptions,
 } from '@projectwallace/css-analyzer/collectors'
 import { group_colors } from './color-group.ts'
-import { destructure_box_shadow, type ShadowToken } from './destructure-box-shadow.ts'
-import { destructure_easing, type CubicBezierToken } from './destructure-easing.ts'
-import { destructure_font_family, type FontFamilyToken } from './destructure-font-family.ts'
+import { parse_box_shadow, type ShadowToken } from './box-shadow.ts'
+import { parse_easing, type CubicBezierToken } from './easing.ts'
+import { parse_font_family, type FontFamilyToken } from './font-family.ts'
 import { hash } from './hash.ts'
-import { destructure_line_height } from './destructure-line-height.ts'
-import { parse_length } from './parse-length.ts'
-import { parse_duration, type DurationToken } from './parse-duration.ts'
+import { parse_line_height, normalize_line_height } from './line-height.ts'
+import { parse_length, normalize_length } from './length.ts'
+import { parse_duration, normalize_duration, type DurationToken } from './duration.ts'
 import {
 	EXTENSION_AUTHORED_AS,
 	EXTENSION_USAGE_COUNT,
@@ -28,20 +28,28 @@ import {
 	type UnparsedToken,
 	type BaseToken,
 } from './types.ts'
-import { color_to_token, type ColorToken } from './color.ts'
+import { parse_color, type ColorToken } from './color.ts'
 
 //#region deprecated exported functions and types
 export {
-	/** @deprecated Use `import { color_to_token } from '@projectwallace/css-design-tokens/color'` instead */
+	/** @deprecated Use `parse_color` instead */
 	color_to_token,
 } from './color.ts'
 
-export type { Easing, CubicBezierToken } from './destructure-easing.ts'
+export type { Easing, CubicBezierToken } from './easing.ts'
 export type { ColorSpace, ColorToken, ColorValue, ColorComponent } from './color.ts'
-export type { CssLength, ShadowValue, ShadowToken } from './destructure-box-shadow.ts'
-export type { FontFamilyToken } from './destructure-font-family.ts'
-export type { DurationToken, DurationValue } from './parse-duration.ts'
+export type { CssLength, ShadowValue, ShadowToken } from './box-shadow.ts'
+export type { FontFamilyToken } from './font-family.ts'
+export type { DurationToken, DurationValue } from './duration.ts'
 //#endregion
+
+export { parse_color } from './color.ts'
+export { parse_box_shadow } from './box-shadow.ts'
+export { parse_easing } from './easing.ts'
+export { parse_font_family } from './font-family.ts'
+export { parse_length, normalize_length } from './length.ts'
+export { parse_line_height, normalize_line_height } from './line-height.ts'
+export { parse_duration, normalize_duration } from './duration.ts'
 
 export {
 	EXTENSION_AUTHORED_AS,
@@ -166,7 +174,7 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 
 			for (const [group, group_colors] of color_groups) {
 				for (const color of group_colors) {
-					const color_token = color_to_token(color)
+					const color_token = parse_color(color)
 					const count = unique.get(color)!.count
 
 					if (color_token !== null) {
@@ -198,10 +206,11 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 			return colors
 		})(),
 		font_size: to_tokens<DimensionToken>('fontSize', analysis.font_sizes.unique, (value) => {
-			const parsed = parse_length(value)
-			if (parsed === null) {
+			const authored = parse_length(value)
+			if (authored === null) {
 				return null
 			}
+			const parsed = normalize_length(authored)
 			return {
 				key: parsed.value.toString() + parsed.unit,
 				token: { $type: 'dimension', $value: parsed },
@@ -211,7 +220,7 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 			'fontFamily',
 			analysis.font_families.unique,
 			(value) => {
-				const parsed = destructure_font_family(value)
+				const parsed = parse_font_family(value)
 				if (!parsed) {
 					return null
 				}
@@ -226,14 +235,15 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 			'lineHeight',
 			analysis.line_heights.unique,
 			(value) => {
-				const parsed = destructure_line_height(value)
-				if (parsed === null) {
+				const authored = parse_line_height(value)
+				if (authored === null) {
 					return null
 				}
+				const parsed = normalize_line_height(authored)
 				if (typeof parsed === 'number') {
 					return { key: parsed, token: { $type: 'number', $value: parsed } }
 				}
-				// destructure_line_height only returns px or rem lengths
+				// parse_line_height only returns px or rem lengths
 				return {
 					key: parsed.value.toString() + parsed.unit,
 					token: { $type: 'dimension', $value: parsed },
@@ -242,7 +252,7 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 		),
 		gradient: to_tokens('gradient', analysis.gradients.unique),
 		box_shadow: to_tokens<ShadowToken>('boxShadow', analysis.box_shadows.unique, (value) => {
-			const parsed = destructure_box_shadow(value)
+			const parsed = parse_box_shadow(value)
 			if (parsed === null) {
 				return null
 			}
@@ -254,17 +264,19 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 		}),
 		radius: to_tokens('radius', analysis.border_radiuses.unique),
 		duration: to_tokens<DurationToken>('duration', analysis.durations.unique, (value) => {
-			const parsed = parse_duration(value)
-			if (parsed === null) {
+			const authored = parse_duration(value)
+			if (authored === null) {
 				return null
 			}
+			// Dedupe on milliseconds so `0.2s` and `200ms` merge
+			const parsed = normalize_duration(authored)
 			return {
-				key: parsed.toString(),
-				token: { $type: 'duration', $value: { value: parsed, unit: 'ms' } },
+				key: parsed.value,
+				token: { $type: 'duration', $value: parsed },
 			}
 		}),
 		easing: to_tokens<CubicBezierToken>('easing', analysis.timing_functions.unique, (value) => {
-			const parsed = destructure_easing(value)
+			const parsed = parse_easing(value)
 			if (parsed === null) {
 				return null
 			}

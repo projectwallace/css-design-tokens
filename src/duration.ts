@@ -5,7 +5,7 @@ import type { BaseToken } from './types'
 
 export type DurationValue = {
 	value: number
-	unit: 'ms'
+	unit: 'ms' | 's'
 }
 
 export type DurationToken = BaseToken & {
@@ -14,11 +14,12 @@ export type DurationToken = BaseToken & {
 }
 
 /**
- * @description Parse a `<time>` into milliseconds. Returns `null` for anything that is not a
- * single `s` or `ms` dimension, like `var()`, `calc()` or a unitless `0`.
+ * @description Parse a `<time>` as authored: `0.2s` stays `{ value: 0.2, unit: 's' }` and `200ms`
+ * stays `{ value: 200, unit: 'ms' }`. Returns `null` for anything that is not a single `s` or `ms`
+ * dimension, like `var()`, `calc()` or a unitless `0`. Use `normalize_duration` to convert to `ms`.
  * @see https://drafts.csswg.org/css-values/#time
  */
-export function parse_duration(value: string): number | null {
+export function parse_duration(value: string): DurationValue | null {
 	const ast = parse_value(value)
 	if (ast.child_count !== 1) {
 		return null
@@ -31,10 +32,15 @@ export function parse_duration(value: string): number | null {
 	const { unit } = node
 	const amount = Number(node.value)
 	if (str_equals('ms', unit)) {
-		return amount
+		return { value: amount, unit: 'ms' }
 	}
 	if (str_equals('s', unit)) {
-		return amount * 1000
+		return { value: amount, unit: 's' }
 	}
 	return null
+}
+
+/** @description Convert a duration to milliseconds, so `0.2s` and `200ms` become equal. */
+export function normalize_duration(duration: DurationValue): DurationValue {
+	return { value: duration.unit === 's' ? duration.value * 1000 : duration.value, unit: 'ms' }
 }

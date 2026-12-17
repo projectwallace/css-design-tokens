@@ -25,12 +25,14 @@ export function parse_unit(maybe_unit: string): Unit | null {
 	return null
 }
 
+// TODO: rename everything `length` to `dimension` (breaking change, not for this PR)
+
 /**
  * @description Parse a font-size-like length from a css value. Supports:
- * - a `<length>` in `px` or `rem`
+ * - a `<length>` in `px` or `rem`, kept as authored
  * - an `<absolute-size>` keyword (`small`, `x-large`, ...), converted to `rem`
- * - the unitless number `0`, normalized to `0px`
- * Anything else returns `null`.
+ * - the unitless number `0`, as `0px` (a dimension requires a unit)
+ * Anything else returns `null`. Use `normalize_length` to make equivalent zeros equal.
  */
 export function parse_length(value: string): DimensionValue | null {
 	const ast = parse_value(value)
@@ -44,16 +46,8 @@ export function parse_length(value: string): DimensionValue | null {
 			const unit = parse_unit(maybe_length.unit)
 
 			if (unit !== null) {
-				const value = Number(maybe_length.value)
-				// Always return `0px`, `0`, or `0rem` as `0px`
-				if (value === 0) {
-					return {
-						value: 0,
-						unit: 'px',
-					}
-				}
 				return {
-					value: value,
+					value: Number(maybe_length.value),
 					unit,
 				}
 			}
@@ -82,4 +76,12 @@ export function parse_length(value: string): DimensionValue | null {
 	}
 
 	return null
+}
+
+/** @description Normalize equivalent lengths: `0px`, `0rem` (and unitless `0`) all become `0px`. */
+export function normalize_length(length: DimensionValue): DimensionValue {
+	if (length.value === 0) {
+		return { value: 0, unit: 'px' }
+	}
+	return { value: length.value, unit: length.unit }
 }

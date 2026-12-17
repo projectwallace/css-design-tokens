@@ -9,9 +9,9 @@ import {
 	OPERATOR,
 } from '@projectwallace/css-parser/nodes'
 import { color_functions } from '@projectwallace/css-analyzer/values'
-import { color_to_token, type ColorValue } from './color.ts'
+import { parse_color, type ColorValue } from './color.ts'
 import type { BaseToken, DimensionValue } from './types.ts'
-import { parse_unit } from './parse-length.ts'
+import { parse_unit } from './length.ts'
 
 /** @deprecated Use type DimensionValue instead */
 export type CssLength = {
@@ -44,7 +44,7 @@ function create_destructured(): ShadowValue {
 	}
 }
 
-export function destructure_box_shadow(value: string): null | ShadowValue[] {
+export function parse_box_shadow(value: string): null | ShadowValue[] {
 	const ast = parse_value(value)
 
 	if (ast.child_count < 2) {
@@ -61,7 +61,7 @@ export function destructure_box_shadow(value: string): null | ShadowValue[] {
 			} else {
 				// Named colors and `transparent` resolve; system colors, `currentcolor` and
 				// unknown keywords don't, and would otherwise silently become a black shadow
-				const color_token = color_to_token(node.name)
+				const color_token = parse_color(node.name)
 				if (color_token === null) {
 					return null
 				}
@@ -95,13 +95,13 @@ export function destructure_box_shadow(value: string): null | ShadowValue[] {
 			if (!color_functions.has(node.name)) {
 				return null
 			}
-			const color_token = color_to_token(node.text)
+			const color_token = parse_color(node.text)
 			if (color_token === null) {
 				return null
 			}
 			current_shadow.color = color_token
 		} else if (node.type === HASH) {
-			const color_token = color_to_token(node.text)
+			const color_token = parse_color(node.text)
 			if (color_token === null) {
 				return null
 			}
@@ -143,7 +143,7 @@ function complete_shadow_token(token: ShadowValue) {
 		token.spread = zero_px()
 	}
 	if (!token.color) {
-		token.color = color_to_token('#000')!
+		token.color = parse_color('#000')!
 	}
 	return token
 }
