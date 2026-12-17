@@ -461,14 +461,14 @@ All functions are exported from the package root and from their own entry point.
 | Type        | Entry point    | `parse_*`           | `normalize_*`           |
 | ----------- | -------------- | ------------------- | ----------------------- |
 | Color       | `/color`       | `parse_color`       |                         |
-| Font-size   | `/length`      | `parse_length`      | `normalize_length`      |
+| Font-size   | `/dimension`   | `parse_dimension`   | `normalize_dimension`   |
 | Font-family | `/font-family` | `parse_font_family` |                         |
 | Line-height | `/line-height` | `parse_line_height` | `normalize_line_height` |
 | Box-shadow  | `/box-shadow`  | `parse_box_shadow`  |                         |
 | Duration    | `/duration`    | `parse_duration`    | `normalize_duration`    |
 | Easing      | `/easing`      | `parse_easing`      |                         |
 
-Normalizing only applies where authored values can be equivalent: `0px`/`0rem` lengths, `0px`/`0rem` line-heights and `s`/`ms` durations.
+Normalizing only applies where authored values can be equivalent: `0px`/`0rem` dimensions, `0px`/`0rem` line-heights and `s`/`ms` durations.
 
 ## Extensions
 

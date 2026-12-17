@@ -17,7 +17,7 @@ import { parse_easing, type CubicBezierToken } from './easing.ts'
 import { parse_font_family, type FontFamilyToken } from './font-family.ts'
 import { hash } from './hash.ts'
 import { parse_line_height, normalize_line_height } from './line-height.ts'
-import { parse_length, normalize_length } from './length.ts'
+import { parse_dimension, normalize_dimension } from './dimension.ts'
 import { parse_duration, normalize_duration, type DurationToken } from './duration.ts'
 import {
 	EXTENSION_AUTHORED_AS,
@@ -38,7 +38,7 @@ export {
 
 export type { Easing, CubicBezierToken } from './easing.ts'
 export type { ColorSpace, ColorToken, ColorValue, ColorComponent } from './color.ts'
-export type { CssLength, ShadowValue, ShadowToken } from './box-shadow.ts'
+export type { ShadowValue, ShadowToken } from './box-shadow.ts'
 export type { FontFamilyToken } from './font-family.ts'
 export type { DurationToken, DurationValue } from './duration.ts'
 //#endregion
@@ -47,7 +47,7 @@ export { parse_color } from './color.ts'
 export { parse_box_shadow } from './box-shadow.ts'
 export { parse_easing } from './easing.ts'
 export { parse_font_family } from './font-family.ts'
-export { parse_length, normalize_length } from './length.ts'
+export { parse_dimension, normalize_dimension } from './dimension.ts'
 export { parse_line_height, normalize_line_height } from './line-height.ts'
 export { parse_duration, normalize_duration } from './duration.ts'
 
@@ -206,11 +206,11 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 			return colors
 		})(),
 		font_size: to_tokens<DimensionToken>('fontSize', analysis.font_sizes.unique, (value) => {
-			const authored = parse_length(value)
+			const authored = parse_dimension(value)
 			if (authored === null) {
 				return null
 			}
-			const parsed = normalize_length(authored)
+			const parsed = normalize_dimension(authored)
 			return {
 				key: parsed.value.toString() + parsed.unit,
 				token: { $type: 'dimension', $value: parsed },
@@ -243,7 +243,7 @@ export function analysis_to_tokens(analysis: CssAnalysis): Tokens {
 				if (typeof parsed === 'number') {
 					return { key: parsed, token: { $type: 'number', $value: parsed } }
 				}
-				// parse_line_height only returns px or rem lengths
+				// parse_line_height only returns px or rem dimensions
 				return {
 					key: parsed.value.toString() + parsed.unit,
 					token: { $type: 'dimension', $value: parsed },

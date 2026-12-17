@@ -11,7 +11,7 @@ export default defineConfig({
 		'line-height': 'src/line-height.ts',
 		hash: 'src/hash.ts',
 		duration: 'src/duration.ts',
-		length: 'src/length.ts',
+		dimension: 'src/dimension.ts',
 	},
 	platform: 'neutral',
 	dts: true,

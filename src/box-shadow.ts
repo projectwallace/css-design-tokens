@@ -11,13 +11,7 @@ import {
 import { color_functions } from '@projectwallace/css-analyzer/values'
 import { parse_color, type ColorValue } from './color.ts'
 import type { BaseToken, DimensionValue } from './types.ts'
-import { parse_unit } from './length.ts'
-
-/** @deprecated Use type DimensionValue instead */
-export type CssLength = {
-	value: number
-	unit: string
-}
+import { parse_unit } from './dimension.ts'
 
 export type ShadowValue = {
 	color: ColorValue | undefined
@@ -74,23 +68,23 @@ export function parse_box_shadow(value: string): null | ShadowValue[] {
 				return null
 			}
 
-			const length: DimensionValue = {
+			const dimension: DimensionValue = {
 				value: node.type === DIMENSION ? Number(node.value) : 0,
 				unit: unit,
 			}
 
 			if (!current_shadow.offsetX) {
-				current_shadow.offsetX = length
+				current_shadow.offsetX = dimension
 			} else if (!current_shadow.offsetY) {
-				current_shadow.offsetY = length
+				current_shadow.offsetY = dimension
 			} else if (!current_shadow.blur) {
-				current_shadow.blur = length
+				current_shadow.blur = dimension
 			} else if (!current_shadow.spread) {
-				current_shadow.spread = length
+				current_shadow.spread = dimension
 			}
 		} else if (node.type === FUNCTION) {
 			// Anything we can't resolve statically (var(), calc(), env(), a color function
-			// containing var(), ...) would otherwise silently become a 0px length or a black
+			// containing var(), ...) would otherwise silently become a 0px dimension or a black
 			// color, so bail out and let the caller emit an unparsed token instead.
 			if (!color_functions.has(node.name)) {
 				return null
@@ -119,7 +113,7 @@ export function parse_box_shadow(value: string): null | ShadowValue[] {
 	return destructured
 }
 
-// A fresh object per call, so tokens never share (and accidentally mutate) the same length
+// A fresh object per call, so tokens never share (and accidentally mutate) the same dimension
 function zero_px(): DimensionValue {
 	return { value: 0, unit: 'px' }
 }

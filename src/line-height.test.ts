@@ -27,7 +27,7 @@ test('number', () => {
 	expect.soft(parse_line_height('1e2')).toEqual(100)
 })
 
-test('lengths with spec-compliant units', () => {
+test('dimensions with spec-compliant units', () => {
 	expect.soft(parse_line_height('1px')).toEqual({ value: 1, unit: 'px' })
 	expect.soft(parse_line_height('1rem')).toEqual({ value: 1, unit: 'rem' })
 	expect.soft(parse_line_height('1.1px')).toEqual({ value: 1.1, unit: 'px' })
@@ -37,7 +37,7 @@ test('lengths with spec-compliant units', () => {
 	expect.soft(parse_line_height('1PX')).toEqual({ value: 1, unit: 'px' })
 })
 
-test('lenghts with unsupported units', () => {
+test('dimensions with unsupported units', () => {
 	expect.soft(parse_line_height('1em')).toEqual(null)
 	expect.soft(parse_line_height('1cm')).toEqual(null)
 	expect.soft(parse_line_height('1e2em')).toEqual(null)
@@ -50,13 +50,13 @@ test('zero', () => {
 	expect.soft(parse_line_height('0.0')).toEqual(0)
 })
 
-test('zero lengths are parsed as authored', () => {
+test('zero dimensions are parsed as authored', () => {
 	expect.soft(parse_line_height('0px')).toEqual({ value: 0, unit: 'px' })
 	expect.soft(parse_line_height('0.0rem')).toEqual({ value: 0, unit: 'rem' })
 })
 
 describe('normalize_line_height', () => {
-	test('zero lengths become the number 0', () => {
+	test('zero dimensions become the number 0', () => {
 		expect.soft(normalize_line_height({ value: 0, unit: 'px' })).toBe(0)
 		expect.soft(normalize_line_height({ value: 0, unit: 'rem' })).toBe(0)
 	})

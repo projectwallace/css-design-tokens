@@ -25,29 +25,27 @@ export function parse_unit(maybe_unit: string): Unit | null {
 	return null
 }
 
-// TODO: rename everything `length` to `dimension` (breaking change, not for this PR)
-
 /**
- * @description Parse a font-size-like length from a css value. Supports:
+ * @description Parse a font-size-like dimension from a css value. Supports:
  * - a `<length>` in `px` or `rem`, kept as authored
  * - an `<absolute-size>` keyword (`small`, `x-large`, ...), converted to `rem`
  * - the unitless number `0`, as `0px` (a dimension requires a unit)
- * Anything else returns `null`. Use `normalize_length` to make equivalent zeros equal.
+ * Anything else returns `null`. Use `normalize_dimension` to make equivalent zeros equal.
  */
-export function parse_length(value: string): DimensionValue | null {
+export function parse_dimension(value: string): DimensionValue | null {
 	const ast = parse_value(value)
 	if (!ast.has_children || ast.child_count !== 1) {
 		return null
 	}
-	const maybe_length = ast.first_child
+	const maybe_dimension = ast.first_child
 
-	switch (maybe_length.type) {
+	switch (maybe_dimension.type) {
 		case DIMENSION: {
-			const unit = parse_unit(maybe_length.unit)
+			const unit = parse_unit(maybe_dimension.unit)
 
 			if (unit !== null) {
 				return {
-					value: Number(maybe_length.value),
+					value: Number(maybe_dimension.value),
 					unit,
 				}
 			}
@@ -55,7 +53,7 @@ export function parse_length(value: string): DimensionValue | null {
 		}
 		case IDENTIFIER: {
 			// https://drafts.csswg.org/css-fonts/#absolute-size-mapping, relative to `medium` (1rem)
-			const name = maybe_length.name.toLowerCase()
+			const name = maybe_dimension.name.toLowerCase()
 			if (absolute_size_map.has(name)) {
 				return {
 					value: absolute_size_map.get(name)!,
@@ -65,7 +63,7 @@ export function parse_length(value: string): DimensionValue | null {
 			break
 		}
 		case NUMBER: {
-			if (Number(maybe_length.value) === 0) {
+			if (Number(maybe_dimension.value) === 0) {
 				return {
 					value: 0,
 					unit: 'px',
@@ -78,10 +76,10 @@ export function parse_length(value: string): DimensionValue | null {
 	return null
 }
 
-/** @description Normalize equivalent lengths: `0px`, `0rem` (and unitless `0`) all become `0px`. */
-export function normalize_length(length: DimensionValue): DimensionValue {
-	if (length.value === 0) {
+/** @description Normalize equivalent dimensions: `0px`, `0rem` (and unitless `0`) all become `0px`. */
+export function normalize_dimension(dimension: DimensionValue): DimensionValue {
+	if (dimension.value === 0) {
 		return { value: 0, unit: 'px' }
 	}
-	return { value: length.value, unit: length.unit }
+	return { value: dimension.value, unit: dimension.unit }
 }
