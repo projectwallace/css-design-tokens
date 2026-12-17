@@ -12,13 +12,13 @@ import {
 	type CountOptions,
 } from '@projectwallace/css-analyzer/collectors'
 import { group_colors } from './color-group.ts'
-import { destructure_box_shadow, type ShadowToken } from './destructure-box-shadow.ts'
-import { destructure_easing, type CubicBezierToken } from './destructure-easing.ts'
-import { destructure_font_family, type FontFamilyToken } from './destructure-font-family.ts'
+import { destructure_box_shadow, type ShadowToken } from './box-shadow.ts'
+import { destructure_easing, type CubicBezierToken } from './easing.ts'
+import { destructure_font_family, type FontFamilyToken } from './font-family.ts'
 import { hash } from './hash.ts'
-import { destructure_line_height } from './destructure-line-height.ts'
-import { parse_length } from './parse-length.ts'
-import { parse_duration, type DurationToken } from './parse-duration.ts'
+import { destructure_line_height } from './line-height.ts'
+import { parse_length } from './length.ts'
+import { parse_duration, type DurationToken } from './duration.ts'
 import {
 	EXTENSION_AUTHORED_AS,
 	EXTENSION_USAGE_COUNT,
@@ -36,11 +36,11 @@ export {
 	color_to_token,
 } from './color.ts'
 
-export type { Easing, CubicBezierToken } from './destructure-easing.ts'
+export type { Easing, CubicBezierToken } from './easing.ts'
 export type { ColorSpace, ColorToken, ColorValue, ColorComponent } from './color.ts'
-export type { CssLength, ShadowValue, ShadowToken } from './destructure-box-shadow.ts'
-export type { FontFamilyToken } from './destructure-font-family.ts'
-export type { DurationToken, DurationValue } from './parse-duration.ts'
+export type { CssLength, ShadowValue, ShadowToken } from './box-shadow.ts'
+export type { FontFamilyToken } from './font-family.ts'
+export type { DurationToken, DurationValue } from './duration.ts'
 //#endregion
 
 export {

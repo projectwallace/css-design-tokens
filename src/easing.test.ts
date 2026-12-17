@@ -1,5 +1,5 @@
 import { test, expect, describe } from 'vitest'
-import { destructure_easing } from './destructure-easing.ts'
+import { destructure_easing } from './easing.ts'
 
 describe('keywords', () => {
 	test('ease', () => {

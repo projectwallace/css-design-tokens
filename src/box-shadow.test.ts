@@ -1,5 +1,5 @@
 import { test, expect, describe } from 'vitest'
-import { destructure_box_shadow } from './destructure-box-shadow.ts'
+import { destructure_box_shadow } from './box-shadow.ts'
 import { color_to_token, type ColorValue } from './color.ts'
 
 function create_px_length(value: number): { value: number; unit: string } {
