@@ -17,7 +17,7 @@ import { parse_easing, type CubicBezierToken } from './easing.ts'
 import { parse_font_family, type FontFamilyToken } from './font-family.ts'
 import { hash } from './hash.ts'
 import { parse_line_height, normalize_line_height } from './line-height.ts'
-import { parse_length, normalize_length } from './length.ts'
+import { parse_length, normalize_length } from './dimension.ts'
 import { parse_duration, normalize_duration, type DurationToken } from './duration.ts'
 import {
 	EXTENSION_AUTHORED_AS,
@@ -47,7 +47,7 @@ export { parse_color } from './color.ts'
 export { parse_box_shadow } from './box-shadow.ts'
 export { parse_easing } from './easing.ts'
 export { parse_font_family } from './font-family.ts'
-export { parse_length, normalize_length } from './length.ts'
+export { parse_length, normalize_length } from './dimension.ts'
 export { parse_line_height, normalize_line_height } from './line-height.ts'
 export { parse_duration, normalize_duration } from './duration.ts'
 

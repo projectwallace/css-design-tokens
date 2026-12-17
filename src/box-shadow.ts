@@ -11,7 +11,7 @@ import {
 import { color_functions } from '@projectwallace/css-analyzer/values'
 import { parse_color, type ColorValue } from './color.ts'
 import type { BaseToken, DimensionValue } from './types.ts'
-import { parse_unit } from './length.ts'
+import { parse_unit } from './dimension.ts'
 
 /** @deprecated Use type DimensionValue instead */
 export type CssLength = {

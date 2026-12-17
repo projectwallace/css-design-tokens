@@ -1,5 +1,5 @@
 import { test, expect, describe } from 'vitest'
-import { parse_length, normalize_length } from './length.ts'
+import { parse_length, normalize_length } from './dimension.ts'
 
 test('px values', () => {
 	expect.soft(parse_length('1px')).toEqual({ value: 1, unit: 'px' })
